@@ -25,7 +25,8 @@ The key differences from the standard RV32I instruction set are:
 
 * Instruction Set
 
-Despite the above, the user-visible instruction set is almost the full RV32I one.  =FENCE= is not supported and some RV32I instructions are only pseudoinstructions in GF-RV16 - they get rewritten as one or more native instructions as discussed briefly above.
+** User-visible Instruction Set
+Despite the above, the user-visible instruction set is almost the full RV32I one.  =FENCE= is not supported and some RV32I instructions are only pseudoinstructions in GF-RV16 - they get rewritten as one or more native instructions as discussed briefly above.  See below under "Limitations and Workarounds" for more information on the cases where there are gaps.
 
 ** Immediate Formats
 The instructions use varying widths of immediate.  These have various designations indicating their width and capabilities.  For example - "imm5ez" is a signed immediate occupying 5 bits, always even, which supports encoding zero.  Thus its range is even numbers between -32 and 30 inclusive.  Without "z" it would support -32..32 in even steps not including zero.  Without "e" it would support -16..15.

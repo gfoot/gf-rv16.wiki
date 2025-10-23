@@ -1,0 +1,5 @@
+Lots to talk about here one day
+
+The currently-used encodings are at the top of [[https://raw.githubusercontent.com/gfoot/gf-rv16/refs/heads/main/tools/encode.py][the encode.py module]] in a human-readable and editable format.
+
+The [[https://raw.githubusercontent.com/gfoot/gf-rv16/refs/heads/main/doc/encoding-new.txt][older documentation]] also has discussion of rationale for different encoding choices, immediate embedding formats, etc, but note that the encodings there are out of date now.

@@ -61,6 +61,8 @@ A typical sequence of stack frames, where =func1= has called =func2= which has t
 In this case =func3= subtracted 6 from =sp= in order to store the return address =ra=, and saved =s0= and =s1= values, since it uses these two registers internally.  It had four arguments, so one was stored on the stack by =func2= (now at =8(sp)=) while the others were passed in =a0=, =a1=, and =a2=.  =func2= reserved an additional six bytes for local storage, and also saved =ra=, =s0=, and =s1= as is quite common.  So =func2= subtracted 14 from =sp= on entry to make space for all these things.
 
 ** Examples of Prologue and Epilogue
+One day the assembler will support macros and wrap up these prologues/epilogues a bit, but for now they're written by hand.
+
 *** Leaf-nodes with no stack storage
 Leaf-node subroutines which do not require use of saved registers or local storage do not need to modify =sp= and do not need any specific prologue or epilogue.
 
@@ -110,8 +112,6 @@ I do not believe =ecall= is useful in this architecture, and the current OS does
 =ecall= is treated mostly like a normal subroutine call - it is permitted to alter the values of =ra=, =a0=, =a1=, =a2=, and =t0= but must preserve the values of =sp=, =s0=, and =s1=.  As such any subroutine that makes an ecall must not rely on these registers being preserved, and in particular must ensure =ra= has been saved to the stack.
 
 The ecall handler may re-enable interrupts, and will ensure that the =mepc= CSR is safely stored before doing this.  The ecall handler may then use a plain =ret= to return to the caller.
-
-However at present the OS does not include an active ecall handler as they do not feel necessary on this platform -
 
 * CSRs
 

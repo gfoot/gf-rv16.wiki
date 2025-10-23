@@ -1,0 +1,113 @@
+* Runtime Library Overview
+
+The runtime library includes a foundation of I/O routines and various C-inspired library functions to support building more complex applications.
+
+Functions with the same name as C library functions (i.e. most of them) behave very closely to how the C library counterparts behave, in aspects such as number of parameters, behaviour, expectations, and return values.
+
+* Detailed documentation
+
+** Output Routines
+
+*** =putchar(char ch)=
+Writes the character in =ch= to the output buffer.
+
+*** =puts(char *str)=
+Writes the null-terminated string pointed at by =str= to the output buffer.
+
+*** =printimm()=
+Writes the null-terminated string that follows the subroutine call (pointed at by =ra=) to the output buffer, with execution resuming on the next even address after the end of the string.
+#+BEGIN_EXAMPLE
+    call   printimm
+    .asciz "\n\nWhat is your name? "    # .asciz adds the null-terminator automatically and pads to even address
+
+    la     a0, buffer                   # The instruction following the embedded string is executed after the string is printed out
+    call   gets      
+#+END_EXAMPLE
+
+*** =printnum(uint16_t a0)=
+Writes the decimal representation of the value in =a0= to the output buffer.  Currently this output is unsigned.
+
+*** =printhex8(uint8_t a0)=
+Writes the low byte of =a0= to the output buffer in unsigned two-character hexadecimal.
+
+*** =printhex16(uint16_t a0)=
+Writes the value of =a0= to the output buffer in unsigned four-character hexadecimal.
+
+*** =printnl()=
+Writes a newline character to the output buffer.
+
+** Input routines
+
+*** =char getchar()=
+Reads and returns a character from the input buffer, waiting for one if the buffer is empty.
+
+*** =gets(char *buffer)=
+Reads a whole line of input, storing it at =buffer= as a null-terminated string.  The function returns after a newline is received, without storing it in the buffer.
+
+Characters are echoed as they are typed, and line-editing using backspace is supported.  
+
+** Memory allocation
+
+*** =void* malloc(uint16_t size)=
+Allocates a block of memory from the heap.  =size= specifies the size of the block to allocate, and a pointer to the block is returned in =a0=.
+
+In general the smallest free block that can contain the requested allocation is used, to avoid heap fragmentation, and if the selected free block is larger than the requested allocation it is divided into two blocks.
+
+Note: Contrary to the C specification, if a large enough block is not available, this implementation currently causes an =ebreak= rather than returning =NULL=.
+
+*** =free(void* ptr)=
+Frees an allocated block of memory.  =ptr= must be a value previously returned by =malloc=.  Existing adjacent free blocks are coallesced to avoid permanent heap fragmentation.
+
+*** =heapdump()=
+Prints information about the current heap usage - see =malloctest.s= for example usage.
+
+*** =memstats()=
+Gathers some statistics on heap usage - see =malloctest.s= for example usage.
+
+*** =visualiseheap()=
+Displays a (large) visualisation of the whole memory map, indicating free space, allocated blocks, and areas outside of the heap.
+
+** Memory operations
+In all memory operations that work with bytes, unaligned input pointers are supported.
+
+*** =void* memset(void* dest, uint8_t c, uint16_t count)=
+Writes =count= copies of byte =c= to memory starting at address =dest= and returns =dest=.
+
+*** =void* memcpy(void* dest, void* src, uint16_t count)=
+Copies =count= bytes from memory starting at =src= to memory starting at =dest= and returns =dest=.  The memory regions must not overlap.
+
+*** =void* memcmp(void* left, void* right, uint16_t count)=
+Compares =count= bytes from memory starting at =left= to memory starting at =right= and returns the difference in value between the first pair of bytes that differ (i.e. =left[i]-right[i]=), or 0 if all the bytes were identical.
+
+** String operations
+Strings are not required to begin on an even address (no alignment constraints).  All strings are null-terminated.
+
+*** =uint16_t strlen(char* str)=
+Returns the length in characters of the string pointed at by =str=.
+
+*** =int16_t strchr(char* str, char ch)=
+Returns the index of the first occurence of character =ch= in the string pointed at by =str=.
+
+*** =char* strcpy(char* dest, char* src)=
+Copies the null-terminated string pointed at by =src= to memory pointed at by =dest=, including the null-terminator.  These memory areas must not overlap.  Returns =dest=.
+
+*** =char* strncpy(char* dest, char* src, uint16_t max)=
+Copies up to =max-1= characters of the null-terminated string pointed at by =src= to memory pointed at by =dest=, followed by a null-terminator.  These memory areas must not overlap.  Returns =dest=.
+
+*** =char* strcat(char* dest, char* src)=
+Appends the string =src= to the existing string =dest=, and returns =dest=.
+
+*** =strrev=
+*** =char* strdup(char* src)=
+Returns a pointer to a newly-allocated (using =malloc=) copy of =src=.  Use =free= to free the memory later on.
+
+** Maths
+*** =uint16_t mul16(uint16_t left, uint16_t right)=
+Multiplies =left= by =right= and returns the low 16 bits of the result in =a0=.
+
+*** =uint16_t div(uint16_t numer, uint16_t denom)=
+Returns the result of dividing =numer= by =denom=, rounded down to the nearest integer, in =a0=, with the remainder also returned in =a2=.
+
+** Miscellaneous
+*** =uint16_t random()=
+Returns a pseudorandom integer in the range 0..65535.

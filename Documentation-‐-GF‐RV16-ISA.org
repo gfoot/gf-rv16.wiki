@@ -3,44 +3,63 @@
 The key differences from the standard RV32I instruction set are:
 
 + XLEN is 16 - registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
-  + =pc= and =sp= must be even
-  + Jump and branch offsets are always even
-  + =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
+  + =pc= and =sp= must be even; jump and branch offsets are always even; =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
   + =LB=, =LBU=, and =SB= still support odd addresses
 + There are only 8 true registers (=x1-x8=) plus =x0=
   + =x0= is just syntactic sugar and is not available in some contexts
 + Immediate widths are severely constrained
-  + =LUI= and =AUIPC= load the upper 8 bits only
-  + =ADDI= supports an 8-bit immediate if the source and destination registers are the same
-  + =J= and =JAL= support 9-bit immediates
-  + Most other instructions only support 5 or 6 bit immediates
-  + Some instructions do not support a zero immediate, instead gaining one extra possible positive value (e.g. allowing -16..-1, 1..16 )
-+ Some RV32I instructions are converted by the assembler into special GF-RV16 instructions
-  + Especially when one of the operands was =zero= or immediate =0=
-  + Also jump instructions, where the RV32I pseudoinstructions =J= and =JAL= are in fact the true encoded instructions for GF-RV16
+  + =LUI= and =AUIPC= load the upper 8 bits only; J= and =JAL= support 9-bit immediates; =ADDI= supports an 8-bit immediate if the source and destination registers are the same
+  + Most other instructions only support 5 or 6 bit immediates - not enough to access all possible addresses even with the assistance of =LUI= or =AUIPC=
+  + To gain an extra useful immediate value, some instructions do not support a zero immediate, instead gaining one extra possible positive value (e.g. allowing -16..-1, 1..16 )
 + Some instructions only support certain usages
-  + e.g. =JAL= and =JALR= only support =x1= (=ra=) as the link register
-+ Some RV32I pseudoinstructions require more than two GF-RV16 instructions
-  + e.g. =LW rd, addr= becomes =AUIPC= + =ADDI8= + =LW=
+  + e.g. =JAL= and =JALR= only support using =x1= (=ra=) as the link register; this allows them to use the encoding bits that would have selected a register to extend the jump range instead
 
-* Instruction Set
+* Native Instruction Set
+| /Load Immediate/         || /Load/Store Memory/        || /Unconditional Jumps/       || /Traps and Interrupts/      |
+| =lui     rd, imm8h8z=    || =lw      rd, imm6ez(rs1)=  || =j       imm9ez=            || =ecall=                     |
+| =auipc   rd, imm8h8z=    || =lb      rd, imm6z(rs1)=   || =jal     ra, imm9ez=        || =ebreak=                    |
+| =li      rd, imm6z=      || =lbu     rd, imm6z(rs1)=   || =jr      rs1, imm5ez=       || =mret    imm4zu=            |
+|                          || =sw      rs2, imm6ez(rs1)= || =jalr    ra, rs1, imm5ez=   ||                             |
+|                          || =sb      rs2, imm6z(rs1)=  ||                             ||                             |
+|                          ||                            ||                             ||                             |
+| /Reg-Reg Arithmetic/     || /Reg-Immed Arithmetic/     || /Conditional Branches/      || /CSR Access/                |
+| =and     rd, rs1, rs2=   || =andi    rd, rs1, imm5=    || =beqz    rs1, imm6ez=       || =csrr    rd, mepc=          |
+| =or      rd, rs1, rs2=   || =ori     rd, rs1, imm5=    || =bnez    rs1, imm6ez=       || =csrw    x0, mepc, rs1=     |
+| =xor     rd, rs1, rs2=   || =xori    rd, rs1, imm5=    || =bgez    rs1, imm5ez=       || =csrrci  rd, mstatus, 8=    |
+| =sll     rd, rs1, rs2=   || =slli    rd, rs1, imm4zu=  || =bltz    rs1, imm5ez=       || =csrrsi  rd, mstatus, 8=    |
+| =sra     rd, rs1, rs2=   || =srai    rd, rs1, imm4zu=  || =beq     rs1, rs2, imm6ez=  ||                             |
+| =srl     rd, rs1, rs2=   || =srli    rd, rs1, imm4u=   || =bne     rs1, rs2, imm6ez=  || /Former Pseudoinstructions/ |
+| =slt     rd, rs1, rs2=   || =slti    rd, rs1, imm5z=   || =bge     rs1, rs2, imm5ez=  || =neg     rd, rs1=           |
+| =sltu    rd, rs1, rs2=   || =sltiu   rd, rs1, imm5u=   || =blt     rs1, rs2, imm5ez=  || =sgtz    rd, rs1=           |
+| =add     rd, rs1, rs2=   || =addi    rd, rs1, imm5=    || =bgeu    rs1, rs2, imm5ez=  || =snez    rd, rs1=           |
+| =sub     rd, rs1, rs2=   || =addi    rd, rd, imm8=     || =bltu    rs1, rs2, imm5ez=  ||                             |
 
-** User-visible Instruction Set
-Despite the above, the user-visible instruction set is almost the full RV32I one.  =FENCE= is not supported and some RV32I instructions are only pseudoinstructions in GF-RV16 - they get rewritten as one or more native instructions as discussed briefly above.  See below under "Limitations and Workarounds" for more information on the cases where there are gaps.
+** Register Arguments
+=rd=, =rs1=, and =rs2= can be any register =x1=-=x8=, usually represented by their aliases =ra=, =sp=, =s0=, =s1=, =a0=, =a1=, =a2=, =t0=.  If the same term appears twice - e.g. =addi rd, rd, imm8= - then whichever register is used for the first argument must also be used as the second argument.  Where a specific register or CSR appears (=ra=, =mepc=, =mstatus=) then only that register/CSR is supported in that position.
 
-** Immediate Formats
-The instructions use varying widths of immediate.  These have various designations indicating their width and capabilities.  For example - "imm5ez" is a signed immediate occupying 5 bits, always even, which supports encoding zero.  Thus its range is even numbers between -32 and 30 inclusive.  Without "z" it would support -32..32 in even steps not including zero.  Without "e" it would support -16..15.
+** Immediate Argument Formats
+The instructions support various widths of immediate arguments.  These have designations in the table above indicating their width and capabilities.  For example - "imm5ez" is a signed immediate occupying 5 bits, always even, which supports encoding zero.  Thus its range is even numbers between -32 and 30 inclusive.  Without "z" it would support -32..32 in even steps not including zero.  Without "e" it would support -16..15.  With "u" it would support 0..31.  "h8" means it is shifted 8 places to the left.
 
-** Native Instruction Set
-The native instruction set is:
-(TODO)
+Two of the CSR instructions only support their immediate argument being 8.
 
-* Assembler Instruction Rewriting and Relaxation
+* Pseudoinstructions
 
-RV32I leans heavily on "Linker Relaxation" and pseudoinstructions to generate code working around limitated immediate widths, in particular.  I do similar things here, but also lean even more heavily on the assembler to rewrite hard-to-encode instructions in a form that fits the GF-RV16 encoding space.
+In addition to the above real instructions, there are also many pseudoinstructions, just as in RV32I itself.  There are too many to list, but most relevant RV32I pseudoinstructions are also supported here.
 
-Here are some noteworthy RV32I instructions that are rewritten by the assembler for GF-RV16:
-(TODO)
+The most common are probably:
+| =la rd, addr= | Load a PC-relative address into a register |
+| =li rd, immed= | When given an out-of-range immediate, =li= expands to a longer sequence to load the long immediate |
+| =call addr= | Standard way to call subroutines - expands to =jal= if the target is nearby or =auipc= + =addi= + =jalr= if it is far away |
+| =ret= | Shorthand for =jr ra= |
+| =mv rd, rs1= | Copy a value from one register to another |
+
+* Assembler Instruction Rewriting
+
+RV32I leans heavily on "Linker Relaxation" and pseudoinstructions to generate code working around limited immediate widths, in particular.  I do similar things here, but also lean even more heavily on the assembler to rewrite hard-to-encode instructions in a form that fits the GF-RV16 encoding space.
+
+An example of an RV32I instruction which is rewritten by the assembler for GF-RV16 is =sub a1, x0, a2= - as there is no =x0= register in GF-RV16, this will be rewritten using the dedicated (non-pseudo) instruction =neg a1, a2=.
+
+A more subtle example is =add a0, a2, a1= which is rewritten as =add a0, a1, a2= - this is because the encoding only supports =add= where the third argument is a higher-numbered register than the second.  The corresponding encoding space where the second is higher than the third is used instead by the =and= instruction - and so =and a0, a1, a2= can't be encoded and will be rewritten as =and a0, a2, a1=.  These operations are commutative so this doesn't affect the functionality of the instruction, but it can be seen in disassemblies or listing files for example.
 
 * Instruction Encoding
 See [[here][Instruction-Encoding]]

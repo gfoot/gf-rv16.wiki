@@ -1,4 +1,7 @@
-* Block Diagram
+* Core Bus Structure and Connections
+[[https://github.com/gfoot/gf-rv16/blob/main/doc/corediagram.png]]
+
+* Detailed Block Diagram
 [[https://github.com/gfoot/gf-rv16/blob/main/doc/gf-rv16-blockdiagram.png]]
 
 * Control Signals

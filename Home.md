@@ -10,8 +10,6 @@ More detailed documentation will be linked further down but we will start with a
 
 Full details: [Goals](../Goals)
 
-* This is a hobbyist's passion project - it is done for my own education, experience, and enjoyment, and may not be sensible or useful to anybody in the long term
-
 * Design and build a simple but usable CPU with comparable capability to early 80s MPUs like the 6502
 
 * Keep internal and external complexity low - 8-bit data buses, 16-bit address bus - to make it more likely I can actually build it
@@ -20,6 +18,7 @@ Full details: [Goals](../Goals)
 
 # Status
 
+Full details: [Status](../Status)
 The ISA design, Assembler, and Simulator are pretty much complete, fairly well-rounded and very much usable for day-to-day work.
 
 Only M-mode is supported, with just enough CSR functionality to let interrupts and ecalls work.  It's not clear whether there's value in supporting other traps such as alignment exceptions or software traps like division-by-zero.  There's some room to expand the ISA and ABI if necessary.

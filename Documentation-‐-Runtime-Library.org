@@ -1,10 +1,8 @@
-* Runtime Library Overview
+** Runtime Library Overview
 
 The runtime library includes a foundation of I/O routines and various C-inspired library functions to support building more complex applications.
 
 Functions with the same name as C library functions (i.e. most of them) behave very closely to how the C library counterparts behave, in aspects such as number of parameters, behaviour, expectations, and return values.
-
-* Detailed documentation
 
 ** Output Routines
 

@@ -2,8 +2,8 @@
 
 The key differences from the standard RV32I instruction set are:
 
-+ =XLEN= is 16 - registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
-  + =PC= and =SP= must be even
++ XLEN is 16 - registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
+  + =pc= and =sp= must be even
   + Jump and branch offsets are always even
   + =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
   + =LB=, =LBU=, and =SB= still support odd addresses
@@ -34,11 +34,39 @@ The instructions use varying widths of immediate.  These have various designatio
 The native instruction set is:
 (TODO)
 
-** Key RV32I Rewrites
+* Assembler Instruction Rewriting and Relaxation
+
+RV32I leans heavily on "Linker Relaxation" and pseudoinstructions to generate code working around limitated immediate widths, in particular.  I do similar things here, but also lean even more heavily on the assembler to rewrite hard-to-encode instructions in a form that fits the GF-RV16 encoding space.
 
 Here are some noteworthy RV32I instructions that are rewritten by the assembler for GF-RV16:
 (TODO)
 
 * Instruction Encoding
-* Limitations and workarounds
+See [[here][Instruction-Encoding]]
 
+* Limitations and Workarounds
+
+** Immediate Range Limitations
+The biggest limitation is the limited range of most immediates.  It shows up particularly in ALU operations like =ANDI= and =ADDI= (though =ADDI= has special support for when the source and destination register are the same, allowing a wider immediate).  In these cases the assembler will generate an error if the constant used is out of range.
+
+A more subtle result of the limited immediate range is an increase in code size.  While =JAL= will cause an error if the immediate is out of range, =CALL= will silently cope with it by emitting =AUIPC= followed by =ADDI= and then =JALR= - three instructions in total.
+
+Branches can also silently lead to increased code size as =BEQZ= will be replaced with =BNEZ= and =J= if the range is too large.  Unless you look at the listing file you won't necessarily realise this substitution was made.
+
+** Register Count Limitations
+Compared to most RISC-V targets, 8 registers is not very many.  However, compared to something like a 6502, it is a lot.  These are very different worlds!  Even the original ARM had 16 registers.
+
+In a load-store architecture, this is tricky as any memory access - to alleviate the shortage of registers - requires extra registers to perform.  Some kinds of algorithm are more difficult to implement due to this, but I have found that for most things I have written so far it hasn't been a big problem.  The choice of how many "s" registers there are compared to non-saved registers seems to be about right.
+
+It is a shame RISC-V doesn't have register+register load/store instructions, where the address comes from adding two registers rather than a register and an immediate.  This alternate option would allow a lot of algorithms to be written much more efficiently.
+
+The lack of registers means that it doesn't seem viable to support a global pointer register (=gp=) so PIC mode assembly is not practical.  In addition, use of a global offset table would tend to require additional register usage throughout the code, which is not desirable.
+
+** Lack of a =zero= register
+=x0= is not really supported by the core instruction set - it is more valuable to have an additional general-purpose register, =x8=.  In most cases this doesn't matter - the assembler rewrites instructions that refer to =x0= in alternate forms.  For example, =addi a0, a1, x0= is =mv a0, a1=; and =andi a0, a1, x0= is =li a0, 0=.  These are pseudoinstructions that still need to be encoded in some other way, but after a chain of rewrites we end up with something that can be expressed in this instruction set.
+
+In a few cases it was necessary to provide extra instructions to make up for the lack of a =zero= register - for example =sub a0, x0, a1= becomes =neg a0, a1= which, in this architecture, is not a pseudoinstruction - it has a distinct encoding and direct support in the microcode.  Other examples are =sgez= and =snez=.
+
+=beqz=, =bnez=, =bltz= and =bgez= are also first-class instructions, not pseudoinstructions, and as well as making up for the lack of =x0=, this allows them to have wider immediates for more branching range.
+
+There are two cases I'm aware of where we cannot compensate for the lack of =x0=.  One is support for zero-relative jumps with =jr=; the other is support for zero-relative stores with =sb= and =sw=.  In these cases it's necessary to use another register as a temporary base register, and the assembler cannot pick such a register for you, you need to write the code explicitly.  (In the related cases of zero-relative =jalr= and zero-relative loads, the assembler can use =ra= or the destination register respectively.)

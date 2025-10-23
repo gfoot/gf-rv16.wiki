@@ -1,4 +1,6 @@
-This is an experimental 16-bit RISC-V based ISA which I hope to build hardware to support one day.  High level specifications:
+This is an experimental 16-bit RISC-V based ISA which I hope to build hardware to support one day.
+
+High level specifications:
 
 * 8 x 16-bit registers
 * 8-bit memory interface, 64K address space

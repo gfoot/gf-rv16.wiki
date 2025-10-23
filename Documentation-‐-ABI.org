@@ -124,4 +124,20 @@ Other registers are permitted in all these calls, but pseudoregister =x0= (=zero
 
 Some alternate syntaxes also work (by being transcribed into one of these forms) and these may involve =zero=.
 
-The readback of =mstatus= includes only bit 3 (=mie=) and bit 7 (=mpie=) - all other bits will be unset.  =mstatus.mpie= is also not cleared on =mret=.
+The readback of =mstatus= includes only bit 3 (=mie=) and bit 7 (=mpie=) - all other bits will be unset.
+
+=mstatus.mpie= is not altered by =mret= - nor, of course, by any of the above operations; it is only written by =ecall= or on a hardware interrupt.
+
+** Example - disable interrupts and later return them to their original state
+
+As an example, just about the most complex thing that is actually supported is atomically disabling interrupts and later restoring their original state.  This permits non-atomic access to data structures that may be modified as a result of interrupts.
+
+#+BEGIN_EXAMPLE
+    csrrci   t0, mstatus, 8    # Disable interrupts and capture old mstatus in t0
+    ...
+    andi     t0, t0, 8         # Check whether interrupts were previously enabled
+    beqz     t0, 1f            # If not, skip the next instruction
+    csrrsi   t0, mstatus, 8    # Enable interrupts
+1:
+#+END_EXAMPLE
+Note that we do not support =csrrs   t0, mstatus, t0=, so we need to use a branch here.

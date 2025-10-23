@@ -1,0 +1,14 @@
+* Block Diagram
+[[https://github.com/gfoot/gf-rv16/blob/main/doc/gf-rv16-blockdiagram.png]]
+
+* Control Signals
+To follow - see also below.
+
+* Microcode Examples
+See [[https://github.com/gfoot/gf-rv16/blob/main/doc/microcode.txt]] for now.  It needs tabstops at 8 places to look right.
+
+It's a table of control signals for each cycle of each instruction.  The control signals indicate for example which register is being read from, whether a register is being written, if so which one, whether PC is being written, whether it's a "high" or "low" cycle, what ALU operation should be performed on bus_a and bus_b, etc.
+
+This microcode is being used by the simulator to execute the instructions, proving that it should work in hardware as well.
+
+If I get time I'll pull out some examples here to discuss in detail.

@@ -1,0 +1,44 @@
+* Differences from RV32I
+
+The key differences from the standard RV32I instruction set are:
+
++ =XLEN= is 16 - registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
+  + =PC= and =SP= must be even
+  + Jump and branch offsets are always even
+  + =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
+  + =LB=, =LBU=, and =SB= still support odd addresses
++ There are only 8 true registers (=x1-x8=) plus =x0=
+  + =x0= is just syntactic sugar and is not available in some contexts
++ Immediate widths are severely constrained
+  + =LUI= and =AUIPC= load the upper 8 bits only
+  + =ADDI= supports an 8-bit immediate if the source and destination registers are the same
+  + =J= and =JAL= support 9-bit immediates
+  + Most other instructions only support 5 or 6 bit immediates
+  + Some instructions do not support a zero immediate, instead gaining one extra possible positive value (e.g. allowing -16..-1, 1..16 )
++ Some RV32I instructions are converted by the assembler into special GF-RV16 instructions
+  + Especially when one of the operands was =zero= or immediate =0=
+  + Also jump instructions, where the RV32I pseudoinstructions =J= and =JAL= are in fact the true encoded instructions for GF-RV16
++ Some instructions only support certain usages
+  + e.g. =JAL= and =JALR= only support =x1= (=ra=) as the link register
++ Some RV32I pseudoinstructions require more than two GF-RV16 instructions
+  + e.g. =LW rd, addr= becomes =AUIPC= + =ADDI8= + =LW=
+
+* Instruction Set
+
+Despite the above, the user-visible instruction set is almost the full RV32I one.  =FENCE= is not supported and some RV32I instructions are only pseudoinstructions in GF-RV16 - they get rewritten as one or more native instructions as discussed briefly above.
+
+** Immediate Formats
+The instructions use varying widths of immediate.  These have various designations indicating their width and capabilities.  For example - "imm5ez" is a signed immediate occupying 5 bits, always even, which supports encoding zero.  Thus its range is even numbers between -32 and 30 inclusive.  Without "z" it would support -32..32 in even steps not including zero.  Without "e" it would support -16..15.
+
+** Native Instruction Set
+The native instruction set is:
+(TODO)
+
+** Key RV32I Rewrites
+
+Here are some noteworthy RV32I instructions that are rewritten by the assembler for GF-RV16:
+(TODO)
+
+* Instruction Encoding
+* Limitations and workarounds
+

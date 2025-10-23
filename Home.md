@@ -6,9 +6,7 @@ This is an experimental 16-bit RISC-V based ISA which I hope to build hardware t
 
 More detailed documentation will be linked further down but we will start with an overview of the project goals and current status
 
-# Goals
-
-Full details: [Goals](Goals)
+# [Goals](Goals)
 
 * Design and build a simple but usable CPU with comparable capability to early 80s MPUs like the 6502
 
@@ -16,9 +14,7 @@ Full details: [Goals](Goals)
 
 * Stay close to RV32I - standard RISC-V patterns should work, and the user should write standard-looking RISC-V assembly code
 
-# Status
-
-Full details: [Status](Status)
+# [Status](Status)
 
 * The ISA design, Assembler, and Simulator are pretty much complete, fairly well-rounded and very much usable for day-to-day work.
 
@@ -26,21 +22,21 @@ Full details: [Status](Status)
 
 * The hardware implementation has also been designed at a high level including a blockout structure, internal buses and control signals, aiming to be implementable with GALs, CPLDs, and/or 74-series TTL devices.
 
-# Documentation
-* GF-RV16 ISA
+# [Documentation](Documentation)
+* [GF-RV16 ISA](Documentation---GF-RV16-ISA)
   * Differences from RV32I
   * Instruction Set
   * Instruction Encoding
   * Limitations and workarounds
 * Tools
-  * Assembler
-  * Simulator
+  * [Assembler](Tools---Assembler)
+  * [Simulator](Tools---Simulator)
   * Analysis
 * Software
   * Applications
     * dc
   * Test programs
-  * Library code
+  * [Library code](Documentation---Library-code)
     * OS - initialisation, interrupt handling, input buffering
     * Output - putchar, puts, printimm, printnum, printhex8, printhex16, printnl
     * Input - getchar, gets
@@ -49,6 +45,6 @@ Full details: [Status](Status)
     * String ops - strlen, strchr, strcpy, strncpy, strcat, strrev, strdup
     * Maths - mul16, div
     * Miscellaneous - random
-* Hardware
+* [Hardware](Hardware-Design)
   * Block diagram
   * Microcode

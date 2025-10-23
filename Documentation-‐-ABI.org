@@ -94,15 +94,34 @@ func:
 #+END_EXAMPLE
 Note that, again, =ra= can also be used as a general-purpose register in this subroutine, along with =s0=, =s1=, and all the argument and temporary registers.
 
-
 ** Interrupts
 
+The interrupt handler saves and restores the values of all registers that it uses.
+
+Unlike subroutine code, it is acceptable for the interrupt handler to write below =sp= without adjusting =sp= downwards first, because the interrupt handler runs with interrupts disabled and does not make any system calls.  This can slightly speed up interrupt handling.
+
+It assumes that =sp= is set to a valid, sensible, even value.
+
+If while handling an interrupt it is desirable to re-enable interrupts or call a user-provided callback, the interrupt handler will ensure that =sp= is decreased appropriately.  There is no specification of ABI for user-provided interrupt callbacks at this stage but they would most likely follow the usual subroutine calling convention.
+
 ** ecalls
+I do not believe =ecall= is useful in this architecture, and the current OS does not support it or use it - direct calls to OS entry points are cheaper and simpler to implement.  However, the architecture does support it (see =ecalltest.s= for example).  As such, this section is provisional and only documents a calling convention for =ecall= which I did use before deciding to move away from use of =ecall=.
+
+=ecall= is treated mostly like a normal subroutine call - it is permitted to alter the values of =ra=, =a0=, =a1=, =a2=, and =t0= but must preserve the values of =sp=, =s0=, and =s1=.  As such any subroutine that makes an ecall must not rely on these registers being preserved, and in particular must ensure =ra= has been saved to the stack.
+
+The ecall handler may re-enable interrupts, and will ensure that the =mepc= CSR is safely stored before doing this.  The ecall handler may then use a plain =ret= to return to the caller.
+
+However at present the OS does not include an active ecall handler as they do not feel necessary on this platform -
 
 * CSRs
 
-Support for CSRs is extremely limited.  mstatus and mepc are partially-supported.  The following operations are permitted:
-+ Write mepc
-+ Read mepc
-+ Set mstatus.mie & return mstatus
-+ Clear mstatus.mie & return mstatus
+Support for CSRs is extremely limited.  Only =mstatus= and =mepc= are partially-supported.  The following operations are permitted:
+| Write =mepc= | =csrw mepc, a0=
+| Read =mepc= | =csrr a0, mepc=
+| Set =mstatus.mie= & return =mstatus= | =csrrsi a0, mstatus, 8= |
+| Clear =mstatus.mie= & return =mstatus= | =csrrci a0, mstatus, 8= |
+Other registers are permitted in all these calls, but pseudoregister =x0= (=zero=) may not be used for any of the register parameters above.
+
+Some alternate syntaxes also work (by being transcribed into one of these forms) and these may involve =zero=.
+
+The readback of =mstatus= includes only bit 3 (=mie=) and bit 7 (=mpie=) - all other bits will be unset.  =mstatus.mpie= is also not cleared on =mret=.

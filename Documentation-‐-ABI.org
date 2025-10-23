@@ -1,0 +1,108 @@
+* Register Names
+
+| reg | name | purpose |
+|-----+------+---------|
+| =x0= | =zero= | always zero |
+| =x1= | =ra= | return address |
+| =x2= | =sp= | stack pointer |
+| =x3= | =s0= | callee-saved 0 |
+| =x4= | =s1= | callee-saved 1 |
+| =x5= | =a0= | argument 0 |
+| =x6= | =a1= | argument 1 |
+| =x7= | =a2= | argument 2 |
+| =x8= | =t0= | temporary |
+
+Note that there is no =gp= specified.
+
+* Calling Convention
+
+** Subroutines
+
+*Saved registers:* On returning from a subroutine, the =sp=, =s0= and =s1= registers must retain the values they held on entering the subroutine.  When calling a subroutine, you can assume the values you have in these registers will be unmodified.
+
+*Return values:* If the subroutine returns a value, this will be in the =a0= register.  If it returns multiple values then the mechanism depends on the individual subroutine.
+
+In general all other registers may be modified by the subroutine, and you should not rely on their states.
+
+*Parameters:* The first parameter, if any, is passed in =a0=; the second in =a1=; the third in =a2=.  Further parameters may be passed on the stack, beginning with =2(sp)=, then =4(sp)=, =6(sp)=, etc.  Note that =0(sp)= is not used for this purpose, as this is where the caller's return address will have been stored.
+
+*Variable-length Argument Lists:* However, variable-length argument lists are always passed on the stack, even if there were fewer than three fixed arguments.  So for example a format string for =printf= would be pointed at by =a0= but all the arguments referenced by the string would be on the stack starting an =2(sp)=.
+
+*Local variables:* Stack space from =2(sp)= upwards may also be used for local variable storage, e.g. preserving unsaved register values across subroutine calls.
+
+** Stack Usage
+
+If a subroutine requires use of the stack for any purpose, including for example:
++ saving registers during child function calls
++ extended parameter passing
++ local variable storage
+then its first instruction should be =addi sp, sp, -n= subtracting =n= bytes from the stack pointer, where =n= is even (-128..-2).  It should then store =ra= at the now-lowest stack position, i.e.: =sw ra, (sp)=  This enables the debugger to walk the callstack.  Note that this applies even if the subroutine is a leaf and doesn't need to call any other subroutines or otherwise modify =ra=.
+
+Normal code should only read and write using positive offsets from =sp=.  Pushing to the stack requires decreasing =sp= first before writing the data; and popping data from the stack requires reading the data first before increasing =sp=.  Data below the stack pointer may be corrupted if an interrupt occurs.
+
+The stack pointer must hold an even address at all times, but in contrast to RV32 there is no requirement to align it to 16 bytes.
+
+** Stack Frames Example
+
+A typical sequence of stack frames, where =func1= has called =func2= which has then called =func3= and we are mid-function, looks like this:
+
+| address | owner | purpose |
+| =20(sp)= | =func1= | saved return address (into =func0=) |
+| =18(sp)= | =func2= | saved =s1= value (=func1='s value) |
+| =16(sp)= | =func2= | saved =s0= value (=func1='s value) |
+| ... | | |
+| =10(sp)= | =func2= | local storage used by =func2= |
+| =8(sp)=  | =func2= | 4th parameter to =func3= |
+| =6(sp)=  | =func2= | saved return address (into =func1=) |
+| =4(sp)=  | =func3= | saved =s1= value (=func2='s value) |
+| =2(sp)=  | =func3= | saved =s0= value (=func2='s value) |
+| =0(sp)=  | =func3= | saved return address (into =func2=) |
+
+In this case =func3= subtracted 6 from =sp= in order to store the return address =ra=, and saved =s0= and =s1= values, since it uses these two registers internally.  It had four arguments, so one was stored on the stack by =func2= (now at =8(sp)=) while the others were passed in =a0=, =a1=, and =a2=.  =func2= reserved an additional six bytes for local storage, and also saved =ra=, =s0=, and =s1= as is quite common.  So =func2= subtracted 14 from =sp= on entry to make space for all these things.
+
+** Examples of Prologue and Epilogue
+*** Leaf-nodes with no stack storage
+Leaf-node subroutines which do not require use of saved registers or local storage do not need to modify =sp= and do not need any specific prologue or epilogue.
+
+*** Small non-leaf subroutine
+Non-leaf subroutines which do not use saved registers must at least store and restore =ra=:
+#+BEGIN_EXAMPLE
+func:
+    addi  sp, sp, -2
+    sw    ra, (sp)
+    ...
+    lw    ra, (sp)
+    addi  sp, sp, 2
+    ret
+#+END_EXAMPLE
+They can also then use =ra= internally as a general-purpose register, as its value has been saved already.
+
+*** Large leaf subroutine
+Larger subroutines that need to use =s0= and =s1= must save and restore their values, and also save and restore =ra= even if they don't use it and don't make calls to other subroutines:
+#+BEGIN_EXAMPLE
+func:
+    addi  sp, sp, -6
+    sw    ra, (sp)
+    sw    s0, 2(sp)
+    sw    s1, 4(sp)
+    ...
+    lw    ra, (sp)
+    lw    s0, 2(sp)
+    lw    s1, 4(sp)
+    addi  sp, sp, 6
+    ret
+#+END_EXAMPLE
+Note that, again, =ra= can also be used as a general-purpose register in this subroutine, along with =s0=, =s1=, and all the argument and temporary registers.
+
+
+** Interrupts
+
+** ecalls
+
+* CSRs
+
+Support for CSRs is extremely limited.  mstatus and mepc are partially-supported.  The following operations are permitted:
++ Write mepc
++ Read mepc
++ Set mstatus.mie & return mstatus
++ Clear mstatus.mie & return mstatus

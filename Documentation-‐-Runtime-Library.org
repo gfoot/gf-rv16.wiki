@@ -11,7 +11,7 @@ Functions with the same name as C library functions (i.e. most of them) behave v
 *** =putchar(char ch)=
 Writes the character in =ch= to the output buffer.
 
-*** =puts(char *str)=
+*** =puts(char* str)=
 Writes the null-terminated string pointed at by =str= to the output buffer.
 
 *** =printimm()=
@@ -41,7 +41,7 @@ Writes a newline character to the output buffer.
 *** =char getchar()=
 Reads and returns a character from the input buffer, waiting for one if the buffer is empty.
 
-*** =gets(char *buffer)=
+*** =gets(char* buffer)=
 Reads a whole line of input, storing it at =buffer= as a null-terminated string.  The function returns after a newline is received, without storing it in the buffer.
 
 Characters are echoed as they are typed, and line-editing using backspace is supported.  

@@ -8,7 +8,7 @@
 To follow - see also below.
 
 * Microcode Examples
-See [[https://github.com/gfoot/gf-rv16/blob/main/doc/microcode.txt]] for now.  It needs tabstops at 8 places to look right.
+See [[https://raw.githubusercontent.com/gfoot/gf-rv16/refs/heads/main/doc/microcode.txt]] for now.  It needs tabstops at 8 places to look right.
 
 It's a table of control signals for each cycle of each instruction.  The control signals indicate for example which register is being read from, whether a register is being written, if so which one, whether PC is being written, whether it's a "high" or "low" cycle, what ALU operation should be performed on bus_a and bus_b, etc.
 

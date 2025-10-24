@@ -40,7 +40,7 @@ The key differences from the standard RV32I instruction set are:
 |                             ||                            || =csrrsi  rd, mstatus, 8=   |
 
 ** Register Arguments
-=rd=, =rs1=, and =rs2= can be any register =x1=-=x8=, usually represented by their aliases =ra=, =sp=, =s0=, =s1=, =a0=, =a1=, =a2=, =t0=.  If the same term appears twice - e.g. =addi rd, rd, imm8= - then whichever register is used for the first argument must also be used as the second argument.  Where a specific register or CSR appears (=ra=, =mepc=, =mstatus=) then only that register/CSR is supported in that position.
+=rd=, =rs1=, and =rs2= can be any register =x1-x8=, usually represented by their aliases =ra=, =sp=, =s0=, =s1=, =a0=, =a1=, =a2=, =t0=.  If the same term appears twice - e.g. =addi rd, rd, imm8= - then whichever register is used for the first argument must also be used as the second argument.  Where a specific register or CSR appears (=ra=, =mepc=, =mstatus=) then only that register/CSR is supported in that position.
 
 ** Immediate Argument Formats
 The instructions support various widths of immediate arguments.  These have designations in the table above indicating their width and capabilities.  For example - "imm5ez" is a signed immediate occupying 5 bits, always even, which supports encoding zero.  Thus its range is even numbers between -32 and 30 inclusive.  Without "z" it would support -32..32 in even steps not including zero.  Without "e" it would support -16..15.  With "u" it would support 0..31.  "h8" means it is shifted 8 places to the left.

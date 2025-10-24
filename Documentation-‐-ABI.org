@@ -141,3 +141,15 @@ As an example, just about the most complex thing that is actually supported is a
 1:
 #+END_EXAMPLE
 Note that we do not support =csrrs   t0, mstatus, t0=, so we need to use a branch here.
+
+* Vectors
+As =mtvec= is not supported, the vector locations for various events are fixed in hardware as detailed below.
+
+Note that =mcause= is also not supported and there is currently no provision for =ebreak= handling or other exceptions.
+
+*** =$0000= Reset vector
+On reset, the CPU sets =pc= (and =mstatus=) to zero and executes instructions from there.  The instruction at =$0000= should typically be a jump instruction, jumping to a software initialisation routine.
+*** =$0002= =ecall= vector
+On =ecall= the CPU saves =mstatus.mie= to =mstatus.mpie=, disables interrupts, saves =pc= to =mepc=, and sets =pc= to =$0002=.  The instruction there should typically be a jump to the system's ecall handling routine.
+*** =$0004= IRQ vector
+On hardware interrupt - if =mstatus.mie= is set - the CPU saves =mstatus.mie= to =mstatus.mpie=, disables interrups, saves =pc= to =mepc=, and sets =pc= to =$0004=.

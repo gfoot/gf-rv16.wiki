@@ -14,24 +14,30 @@ The key differences from the standard RV32I instruction set are:
   + e.g. =JAL= and =JALR= only support using =x1= (=ra=) as the link register; this allows them to use the encoding bits that would have selected a register to extend the jump range instead
 
 * Instruction Set
-| /Load Immediate/         || /Load/Store Memory/        || /Unconditional Jumps/       || /Traps and Interrupts/      |
-| =lui     rd, imm8h8z=    || =lw      rd, imm6ez(rs1)=  || =j       imm9ez=            || =ecall=                     |
-| =auipc   rd, imm8h8z=    || =lb      rd, imm6z(rs1)=   || =jal     ra, imm9ez=        || =ebreak=                    |
-| =li      rd, imm6z=      || =lbu     rd, imm6z(rs1)=   || =jr      rs1, imm5ez=       || =mret    imm4zu=            |
-|                          || =sw      rs2, imm6ez(rs1)= || =jalr    ra, rs1, imm5ez=   ||                             |
-|                          || =sb      rs2, imm6z(rs1)=  ||                             ||                             |
-|                          ||                            ||                             ||                             |
-| /Reg-Reg Arithmetic/     || /Reg-Immed Arithmetic/     || /Conditional Branches/      || /CSR Access/                |
-| =and     rd, rs1, rs2=   || =andi    rd, rs1, imm5=    || =beqz    rs1, imm6ez=       || =csrr    rd, mepc=          |
-| =or      rd, rs1, rs2=   || =ori     rd, rs1, imm5=    || =bnez    rs1, imm6ez=       || =csrw    x0, mepc, rs1=     |
-| =xor     rd, rs1, rs2=   || =xori    rd, rs1, imm5=    || =bgez    rs1, imm5ez=       || =csrrci  rd, mstatus, 8=    |
-| =sll     rd, rs1, rs2=   || =slli    rd, rs1, imm4zu=  || =bltz    rs1, imm5ez=       || =csrrsi  rd, mstatus, 8=    |
-| =sra     rd, rs1, rs2=   || =srai    rd, rs1, imm4zu=  || =beq     rs1, rs2, imm6ez=  ||                             |
-| =srl     rd, rs1, rs2=   || =srli    rd, rs1, imm4u=   || =bne     rs1, rs2, imm6ez=  || /Former Pseudoinstructions/ |
-| =slt     rd, rs1, rs2=   || =slti    rd, rs1, imm5z=   || =bge     rs1, rs2, imm5ez=  || =neg     rd, rs1=           |
-| =sltu    rd, rs1, rs2=   || =sltiu   rd, rs1, imm5u=   || =blt     rs1, rs2, imm5ez=  || =sgtz    rd, rs1=           |
-| =add     rd, rs1, rs2=   || =addi    rd, rs1, imm5=    || =bgeu    rs1, rs2, imm5ez=  || =snez    rd, rs1=           |
-| =sub     rd, rs1, rs2=   || =addi    rd, rd, imm8=     || =bltu    rs1, rs2, imm5ez=  ||                             |
+| /Load Immediate/            || /Load/Store Memory/        || /Unconditional Jumps/      |
+| =lui     rd, imm8h8z=       || =lw      rd, imm6ez(rs1)=  || =j       imm9ez=           |
+| =auipc   rd, imm8h8z=       || =lb      rd, imm6z(rs1)=   || =jal     ra, imm9ez=       |
+| =li      rd, imm6z=         || =lbu     rd, imm6z(rs1)=   || =jr      rs1, imm5ez=      |
+|                             || =sw      rs2, imm6ez(rs1)= || =jalr    ra, rs1, imm5ez=  |
+|                             || =sb      rs2, imm6z(rs1)=  ||                            |
+|                             ||                            ||                            |
+| /Reg-Reg Arithmetic/        || /Reg-Immed Arithmetic/     || /Conditional Branches/     |
+| =and     rd, rs1, rs2=      || =andi    rd, rs1, imm5=    || =beqz    rs1, imm6ez=      |
+| =or      rd, rs1, rs2=      || =ori     rd, rs1, imm5=    || =bnez    rs1, imm6ez=      |
+| =xor     rd, rs1, rs2=      || =xori    rd, rs1, imm5=    || =bgez    rs1, imm5ez=      |
+| =sll     rd, rs1, rs2=      || =slli    rd, rs1, imm4zu=  || =bltz    rs1, imm5ez=      |
+| =sra     rd, rs1, rs2=      || =srai    rd, rs1, imm4zu=  || =beq     rs1, rs2, imm6ez= |
+| =srl     rd, rs1, rs2=      || =srli    rd, rs1, imm4u=   || =bne     rs1, rs2, imm6ez= |
+| =slt     rd, rs1, rs2=      || =slti    rd, rs1, imm5z=   || =bge     rs1, rs2, imm5ez= |
+| =sltu    rd, rs1, rs2=      || =sltiu   rd, rs1, imm5u=   || =blt     rs1, rs2, imm5ez= |
+| =add     rd, rs1, rs2=      || =addi    rd, rs1, imm5=    || =bgeu    rs1, rs2, imm5ez= |
+| =sub     rd, rs1, rs2=      || =addi    rd, rd, imm8=     || =bltu    rs1, rs2, imm5ez= |
+|                             ||                            ||                            |
+| /Former Pseudoinstructions/ || /Traps and Interrupts/     || /CSR Access/               |
+| =neg     rd, rs1=           || =ecall=                    || =csrr    rd, mepc=         |
+| =sgtz    rd, rs1=           || =ebreak=                   || =csrw    x0, mepc, rs1=    |
+| =snez    rd, rs1=           || =mret    imm4zu=           || =csrrci  rd, mstatus, 8=   |
+|                             ||                            || =csrrsi  rd, mstatus, 8=   |
 
 ** Register Arguments
 =rd=, =rs1=, and =rs2= can be any register =x1=-=x8=, usually represented by their aliases =ra=, =sp=, =s0=, =s1=, =a0=, =a1=, =a2=, =t0=.  If the same term appears twice - e.g. =addi rd, rd, imm8= - then whichever register is used for the first argument must also be used as the second argument.  Where a specific register or CSR appears (=ra=, =mepc=, =mstatus=) then only that register/CSR is supported in that position.

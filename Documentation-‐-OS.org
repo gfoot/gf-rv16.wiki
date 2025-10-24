@@ -1,0 +1,24 @@
+* Operating System
+
+The operating system is minimal and its only current responsibility is running the interrupt handler to buffer input data.
+
+A small memory region from =$FF00= upwards is reserved for OS and MMIO use.  The stack is initialised at =$FF00=, growing downwards.
+
+OS global variables are stored just above =$FF00= while the region just below the top of the address space - near =$FFFF= - is used for MMIO.
+
+** Initialisation
+
+Execution begins at address 0, which the OS vectors to its initialisation routine.  This sets up some variables to manage the input and output buffers (see below for more details), and then enables interrupts before chaining to the user's _start routine.
+
+** Interrupt handling
+
+The only interrupt at present is character-received.  The IRQ handler checks whether this has happened, and if it has, it reads the character and attempts to insert it into the input buffer, before returning using =mret=.  If the input buffer is full then the character is discarded.
+
+** Input buffering
+
+The input buffer is a ring buffer at a specific memory address.  It is 16 bytes long, and wrapping is performed by ensuring that bit 4 of the address is set at all times.  The location of data within the buffer is tracked using "head" and "tail" pointers with a lockless technique, so that the buffer reading code can operate without disabling interrupts.
+
++ =g_input_buffer_head= points to the most recent character received; when a new character is received, =g_input_buffer_head= is advanced one byte and the character is written to the new location.  This pointer is only written by the interrupt handler.
++ =g_input_buffer_tail= points to the most recent character read by the user program; when a new character is read, =g_input_buffer_tail= is advanced and the character is returned to the caller.  This pointer is only written by the user mode code.
+
+If the two pointers are equal then the buffer is considered empty.  The receive code considers the buffer full if advancing the head pointer would cause it to be equal to the tail pointer.  Consequently the actual buffer capacity is only 15 bytes, not 16 bytes.

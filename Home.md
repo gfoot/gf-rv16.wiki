@@ -8,7 +8,7 @@ High level specifications:
 
 More detailed documentation will be linked further down but we will start with an overview of the project goals and current status
 
-# [Goals](Goals)
+# Goals
 
 * Design and build a simple but usable CPU with comparable capability to early 80s MPUs like the 6502
 
@@ -16,13 +16,17 @@ More detailed documentation will be linked further down but we will start with a
 
 * Stay close to RV32I - standard RISC-V patterns should work, and the user should write standard-looking RISC-V assembly code
 
-# [Status](Status)
+More details at [Goals](Goals)
+
+# Status
 
 * The ISA design, Assembler, and Simulator are pretty much complete, fairly well-rounded and very much usable for day-to-day work.
 
 * There's a small OS and growing collection of C-like library code to support application development.  This is already enough to make writing application code increasingly comfortable.
 
 * The hardware implementation has also been designed at a high level including a blockout structure, internal buses and control signals, aiming to be implementable with GALs, CPLDs, and/or 74-series TTL devices.
+
+More details at [Status](Status)
 
 # Documentation
 * Architecture

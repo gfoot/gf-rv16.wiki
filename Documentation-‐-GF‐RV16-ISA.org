@@ -1,17 +1,9 @@
-* Differences from RV32I
-
-The key differences from the standard RV32I instruction set are:
-
-+ XLEN is 16 - registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
-  + =pc= and =sp= must be even; jump and branch offsets are always even; =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
-  + =LB=, =LBU=, and =SB= still support odd addresses
-+ There are only 8 true registers (=x1-x8=) plus =x0=
-  + =x0= is just syntactic sugar and is not available in some contexts
-+ Immediate widths are severely constrained
-  + =LUI= and =AUIPC= load the upper 8 bits only; J= and =JAL= support 9-bit immediates; =ADDI= supports an 8-bit immediate if the source and destination registers are the same; most other instructions only support 5 or 6 bit immediates
-  + To gain an extra useful immediate value, some instructions do not support a zero immediate, instead gaining one extra possible positive value (e.g. allowing -16..-1, 1..16 )
-+ Some instructions only support certain usages
-  + e.g. =JAL= and =JALR= only support using =x1= (=ra=) as the link register; this allows them to use the encoding bits that would have selected a register to extend the jump range instead
+* Key Differences from [[https://www.cs.sfu.ca/~ashriram/Courses/CS295/assets/notebooks/RISCV/RISCV_CARD.pdf][RV32I]]
++ Registers are 16 bits wide, instructions are 16 bits wide, the address space is 16-bit, and no instructions operate on more than 16 bits at a time
++ =pc= and =sp= must be even; jump and branch offsets are always even; =LW= and =SW= are aliases for =LH= and =SH= and the effective address must be even
++ There are only 8 true registers =x1-x8= - plus =x0= which is just syntactic sugar and is not available in some contexts
++ Immediate widths are severely constrained - most instructions only support 5- or 6-bit immediates
++ A few instructions have additional constraints - e.g. =JAL= and =JALR= only support using =x1= (=ra=) as the link register
 
 * Instruction Set
 | /Load Immediate/            || /Load/Store Memory/        || /Unconditional Jumps/      |
@@ -49,7 +41,7 @@ Two of the CSR instructions only support their immediate argument being 8.
 
 * Pseudoinstructions
 
-In addition to the above real instructions, there are also many pseudoinstructions, just as in RV32I itself.  There are too many to list, but most relevant RV32I pseudoinstructions are also supported here.
+In addition to the above real instructions, there are also many pseudoinstructions, just as in RV32I itself.  There are too many to list, but most relevant [[https://www.cs.sfu.ca/~ashriram/Courses/CS295/assets/notebooks/RISCV/RISCV_CARD.pdf][RV32I pseudoinstructions]] are also supported here.
 
 The most common are probably:
 | =la rd, addr= | Load a PC-relative address into a register |

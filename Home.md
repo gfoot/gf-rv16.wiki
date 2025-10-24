@@ -2,8 +2,8 @@ This is an experimental 16-bit RISC-V based ISA which I hope to build hardware t
 
 High level specifications:
 
-* 8 x 16-bit registers
-* 8-bit memory interface, 64K address space
+* 8 general-purpose 16-bit registers
+* 8-bit memory interface, with 64K address space
 * 16-bit instruction encoding based on RV32I
 
 More detailed documentation will be linked further down but we will start with an overview of the project goals and current status

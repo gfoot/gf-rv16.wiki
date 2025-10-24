@@ -61,6 +61,47 @@ A more subtle example is =add a0, a2, a1= which is rewritten as =add a0, a1, a2=
 * Instruction Encoding
 See [[here][Instruction-Encoding]]
 
+* CSRs
+
+Support for CSRs is extremely limited.  Only =mstatus= and =mepc= are partially-supported.  The following operations are permitted:
+| Write =mepc= | =csrw mepc, a0=
+| Read =mepc= | =csrr a0, mepc=
+| Set =mstatus.mie= & return =mstatus= | =csrrsi a0, mstatus, 8= |
+| Clear =mstatus.mie= & return =mstatus= | =csrrci a0, mstatus, 8= |
+Other registers are permitted in all these calls, but pseudoregister =x0= (=zero=) may not be used for any of the register parameters above.
+
+Some alternate syntaxes also work (by being transcribed into one of these forms) and these may involve =zero=.
+
+The readback of =mstatus= includes only bit 3 (=mie=) and bit 7 (=mpie=) - all other bits will be unset.
+
+=mstatus.mpie= is not altered by =mret= - nor, of course, by any of the above operations; it is only written by =ecall= or on a hardware interrupt.
+
+** Example - disable interrupts and later return them to their original state
+
+As an example, just about the most complex thing that is actually supported is atomically disabling interrupts and later restoring their original state.  This permits non-atomic access to data structures that may be modified as a result of interrupts.
+
+#+BEGIN_EXAMPLE
+    csrrci   t0, mstatus, 8    # Disable interrupts and capture old mstatus in t0
+    ...
+    andi     t0, t0, 8         # Check whether interrupts were previously enabled
+    beqz     t0, 1f            # If not, skip the next instruction
+    csrrsi   t0, mstatus, 8    # Enable interrupts
+1:
+#+END_EXAMPLE
+Note that we do not support =csrrs   t0, mstatus, t0=, so we need to use a branch here.
+
+* Vectors
+As =mtvec= is not supported, the vector locations for various events are fixed in hardware as detailed below.
+
+Note that =mcause= is also not supported and there is currently no provision for =ebreak= handling or other exceptions.
+
+*** =$0000= Reset vector
+On reset, the CPU sets =pc= (and =mstatus=) to zero and executes instructions from there.  The instruction at =$0000= should typically be a jump instruction, jumping to a software initialisation routine.
+*** =$0002= ecall vector
+On =ecall= the CPU saves =mstatus.mie= to =mstatus.mpie=, disables interrupts, saves =pc= to =mepc=, and sets =pc= to =$0002=.  The instruction there should typically be a jump to the system's ecall handling routine.
+*** =$0004= IRQ vector
+On hardware interrupt - if =mstatus.mie= is set - the CPU saves =mstatus.mie= to =mstatus.mpie=, disables interrups, saves =pc= to =mepc=, and sets =pc= to =$0004=.
+
 * Limitations and Workarounds
 
 ** Immediate Range Limitations

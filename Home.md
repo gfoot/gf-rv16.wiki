@@ -28,6 +28,7 @@ More detailed documentation will be linked further down but we will start with a
 * Architecture
   * [GF-RV16 ISA](Documentation-‐-GF‐RV16-ISA) - Instruction Set, Limitations and Workarounds, Differences from RV32I
   * [ABI](Documentation-‐-ABI) - Calling Conventions, Interrupts, etc
+  * [Instruction Encoding](Instruction-Encoding)
 * Tools
   * [Assembler](Tools-‐-Assembler) - TODO
   * [Simulator](Tools-‐-Simulator) - TODO

@@ -30,7 +30,7 @@ More detailed documentation will be linked further down but we will start with a
   * [ABI](Documentation-‐-ABI) - Calling Conventions, Interrupts, etc
   * [Instruction Encoding](Instruction-Encoding)
 * Tools
-  * [Assembler](Tools-‐-Assembler) - TODO
+  * [Assembler](Tools-‐-Assembler)
   * [Simulator](Tools-‐-Simulator) - TODO
   * Analysis - TODO
 * Software

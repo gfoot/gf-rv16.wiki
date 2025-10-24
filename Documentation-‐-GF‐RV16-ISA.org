@@ -25,7 +25,7 @@
 | =add     rd, rs1, rs2=      || =addi    rd, rs1, imm5=    || =bgeu    rs1, rs2, imm5ez= |
 | =sub     rd, rs1, rs2=      || =addi    rd, rd, imm8=     || =bltu    rs1, rs2, imm5ez= |
 |                             ||                            ||                            |
-| /Former Pseudoinstructions/ || /Traps and Interrupts/     || /CSR Access/               |
+| /Unary Arithmetic/          || /Traps and Interrupts/     || /CSR Access/               |
 | =neg     rd, rs1=           || =ecall=                    || =csrr    rd, mepc=         |
 | =sgtz    rd, rs1=           || =ebreak=                   || =csrw    x0, mepc, rs1=    |
 | =snez    rd, rs1=           || =mret    imm4zu=           || =csrrci  rd, mstatus, 8=   |

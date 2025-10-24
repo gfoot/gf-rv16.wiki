@@ -24,7 +24,7 @@ More detailed documentation will be linked further down but we will start with a
 
 * The hardware implementation has also been designed at a high level including a blockout structure, internal buses and control signals, aiming to be implementable with GALs, CPLDs, and/or 74-series TTL devices.
 
-# [Documentation](Documentation)
+# Documentation
 * Architecture
   * [ISA](Documentation-‐-GF‐RV16-ISA) - Instruction Set, Limitations and Workarounds, Differences from RV32I
   * [ABI](Documentation-‐-ABI) - Calling Conventions, Interrupts, etc

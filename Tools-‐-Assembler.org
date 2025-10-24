@@ -1,7 +1,5 @@
 The Assembler class in =tools/assem.py= is used to read assembly code from a file or files, convert it into a sequence of valid GF-RV16 instructions (no pseudoinstructions, compliant immediate widths), encode the instructions and produce a 64K memory snapshot.  It can also supply a dictionary of label values to assist with debugging.
 
-The Simulator uses the Assembler class directly to assemble its input code.  Additionally 
-
 =tools/assem.py= can be executed directly on the Python command line, to assemble some code without running it, or other tools like the Simulator can use the Assembler class directly and work from there based on the memory image it produces.
 
 Either way, at present the object code is not written to disk - however a listing file can be written out for later reference.

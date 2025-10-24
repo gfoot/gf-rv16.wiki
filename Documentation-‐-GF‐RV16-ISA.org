@@ -8,13 +8,12 @@ The key differences from the standard RV32I instruction set are:
 + There are only 8 true registers (=x1-x8=) plus =x0=
   + =x0= is just syntactic sugar and is not available in some contexts
 + Immediate widths are severely constrained
-  + =LUI= and =AUIPC= load the upper 8 bits only; J= and =JAL= support 9-bit immediates; =ADDI= supports an 8-bit immediate if the source and destination registers are the same
-  + Most other instructions only support 5 or 6 bit immediates - not enough to access all possible addresses even with the assistance of =LUI= or =AUIPC=
+  + =LUI= and =AUIPC= load the upper 8 bits only; J= and =JAL= support 9-bit immediates; =ADDI= supports an 8-bit immediate if the source and destination registers are the same; most other instructions only support 5 or 6 bit immediates
   + To gain an extra useful immediate value, some instructions do not support a zero immediate, instead gaining one extra possible positive value (e.g. allowing -16..-1, 1..16 )
 + Some instructions only support certain usages
   + e.g. =JAL= and =JALR= only support using =x1= (=ra=) as the link register; this allows them to use the encoding bits that would have selected a register to extend the jump range instead
 
-* Native Instruction Set
+* Instruction Set
 | /Load Immediate/         || /Load/Store Memory/        || /Unconditional Jumps/       || /Traps and Interrupts/      |
 | =lui     rd, imm8h8z=    || =lw      rd, imm6ez(rs1)=  || =j       imm9ez=            || =ecall=                     |
 | =auipc   rd, imm8h8z=    || =lb      rd, imm6z(rs1)=   || =jal     ra, imm9ez=        || =ebreak=                    |

@@ -55,7 +55,7 @@ Of course, the trace file (if any) can show more accurately exactly which calls 
 
 Currently the instruction fetch is not properly simulated, as it is not currently part of the microcode - so the instruction fetch happens somewhat magically between cycles, when a new instruction is due to begin.  When the exact mechanism is more determined, this will be simulated in the simulator.
 
-* Future features
+* Future Features
 
 I want to include a hardware timer simulation, to allow more accurate simulation of certain types of code running on the device.
 

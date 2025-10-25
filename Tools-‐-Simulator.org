@@ -6,6 +6,41 @@ The simulator also supports logging a trace of instructions executed, or more ve
 
 Exceptions cause call stacks and core dumps.  There is currently no other way to end the simulation.
 
+* Example session
+#+BEGIN_EXAMPLE
+$ python tools/sim.py src/tests/testcode.s
+Assembling src/tests/testcode.s...
+Simulating...
+Hello world!
+
+Inline string-printing test
+
+31856
+14
+
+What is your name? George
+Hello George, how are you today?
+Your name backwards is egroeG
+Back to normal it's George
+In the new buffer: George
+After strncpy(buffer2, buffer+1, 3): eo
+After strncpy(buffer2, buffer+1, strlen(buffer+1)+1): eorge
+After strncpy(buffer2, buffer+3, strlen(buffer+3)+10): rge
+
+
+Exception 02 at address 016c: Unsupported instruction 'ebreak' with argtypes ''
+
+  pc=016C  ra=0928  sp=FF00  s0=0610  s1=0003  a0=0920  a1=0000  a2=0655  t0=0000
+
+  stack:  FF17  FF17  FF30  FF30  0000  0000  0000  0000  4700  6F65  6772  0A65  0000  0000  0000  0000
+
+    1   0926  702 + _start
+    0   016C    0 + exit
+
+Exception 02 at address 016c: Unsupported instruction 'ebreak' with argtypes ''
+core dumped
+#+END_EXAMPLE
+
 * Command-Line Usage
 
 =python tools/sim.py <sourcefile> [--trace | --cycletrace | --debug] [--hl]=

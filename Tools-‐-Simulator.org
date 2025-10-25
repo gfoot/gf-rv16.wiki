@@ -13,10 +13,10 @@ Exceptions cause call stacks and core dumps.  There is currently no other way to
 The assembly source file =<sourcefile>= will be assembled and the resulting memory image and debug info used to drive the simulator.  An assembly listing is also generated and saved to =out/<basename>.lst=, for reference during trace analysis.
 
 *** Options
-| --trace | Record a trace of instructions executed, in out/<basename>.trace |
-| --cycletrace | As --trace but also log individual cycles and lower level internal state |
-| --debug | Puts the assembler in debug-mode and enables --trace |
-| --hl | (deprecated) Use the high-level simulator instead of the microcode-based simulator |
+| =--trace= | Record a trace of instructions executed, in =out/<basename>.trace= |
+| =--cycletrace= | As =--trace= but also log individual cycles and lower level internal state |
+| =--debug= | Puts the assembler in debug-mode and enables =--trace= |
+| =--hl= | (deprecated) Use the high-level simulator instead of the microcode-based simulator |
 
 * Microcode Simulator
 
@@ -24,7 +24,7 @@ The default behaviour is to simulate the machine at the microcode level.  The Mi
 
 * High Level Simulator
 
-The high-level simulator just execute a Python function for each possible instruction to achieve the right results.  It is somewhat outdated and probably doesn't actually work any more at this stage.  One benefit of it is that it is faster than the microcode simulator, and potentially easier to modify for experimenting with new instruction types.
+The high-level simulator just executes a Python function for each possible instruction to achieve the right results.  It is somewhat outdated and probably doesn't actually work any more at this stage.  One benefit of it is that it is faster than the microcode simulator, and potentially easier to modify for experimenting with new instruction types.
 
 * Simulated I/O Interface
 
@@ -32,17 +32,17 @@ The user's console I/O (stdin and stdout) is used to drive MMIO ports at =$FFFE=
 
 | Address | Read                  | Write                  |
 |---------+-----------------------+------------------------|
-| =$FFFE= | receive data register | transmit data register |
-| =$FFFF= | status register       | n/a                    |
+| =$FFFE= | Receive Data Register | Transmit Data Register |
+| =$FFFF= | Status Register       | n/a                    |
 
 Input is not buffered - as soon as a character is typed it is written into the Receive Data Register, and if the machine doesn't read it before the next character is typed then data will be lost.  The Status Register is non-zero if there is a pending character to read, and in this case the machine's interrupt state will also be asserted.  The IRQ handler can read the Status Register to determine whether the interrupt came from input data - though this is currently the only implemented interrupt source.
 
 * Exceptions
 
-When an exception is raised - such as misaligned address or invalid instruction - the register state is printed for reference, along with a callstack, and the full memory state is dumped to a file called "core".
+When an exception is raised - such as misaligned address or invalid instruction - the register state is printed for reference, along with a callstack, and the full memory state is dumped to a file called =core=.
 
-The callstack generation requires some assumptions to be made about the code's use of the stack, as the debugging information does not contain this information.  It is assumed that if a function uses the stack then:
-+ its first instruction will be =addi sp, sp, -n= for some even number n
+The callstack generation requires some assumptions to be made about the code's use of the stack, as the debugging information does not currently contain this data.  It is assumed that if a function uses the stack then:
++ its first instruction will be =addi sp, sp, -n= for some even number =n=
 + it will save =ra= to the stack at the location now pointed at by =sp=
 + it will not further modify =sp= until the epilogue
 The only exceptions are functions that do not themselves use the stack.  These must be leaf functions, as any function that calls other functions must save =ra= first, presumably to the stack.  So for such leaf functions, the stack is assumed to be in the state left by the parent function.

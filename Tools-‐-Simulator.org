@@ -1,0 +1,66 @@
+The simulator is written in Python, and is capable of fully-simulating the currently-designed ISA.  By default it does this at the microcode level, simulating the effects of control signals on internal state, and thus validates that the microcode and control signals are enough to support the instruction set.
+
+The simulator supports simple I/O via read/write MMIO ports, and generates interrupts in the simulation on receiving input.
+
+The simulator also supports logging a trace of instructions executed, or more verbosely logging cycle-by-cycle activity.
+
+Exceptions cause call stacks and core dumps.  There is currently no other way to end the simulation.
+
+* Command-Line Usage
+
+=python tools/sim.py <sourcefile> [--trace | --cycletrace | --debug] [--hl]=
+
+The assembly source file =<sourcefile>= will be assembled and the resulting memory image and debug info used to drive the simulator.  An assembly listing is also generated and saved to =out/<basename>.lst=, for reference during trace analysis.
+
+*** Options
+| --trace | Record a trace of instructions executed, in out/<basename>.trace |
+| --cycletrace | As --trace but also log individual cycles and lower level internal state |
+| --debug | Puts the assembler in debug-mode and enables --trace |
+| --hl | (deprecated) Use the high-level simulator instead of the microcode-based simulator |
+
+* Microcode Simulator
+
+The default behaviour is to simulate the machine at the microcode level.  The Microcode Simulator loads the microcode from doc/microcode.txt, assembles it into a virtual microcode memory space, and uses it when executing instructions.  This is the most accurate simulation of how the hardware will work, and validates that the microcode is achieving the right results for each instruction - however not all instructions are yet properly tested by the example code written so far.
+
+* High Level Simulator
+
+The high-level simulator just execute a Python function for each possible instruction to achieve the right results.  It is somewhat outdated and probably doesn't actually work any more at this stage.  One benefit of it is that it is faster than the microcode simulator, and potentially easier to modify for experimenting with new instruction types.
+
+* Simulated I/O Interface
+
+The user's console I/O (stdin and stdout) is used to drive MMIO ports at =$FFFE= and =$FFFF=, allowing the simulated machine to access the I/O:
+
+| Address | Read                  | Write                  |
+|---------+-----------------------+------------------------|
+| =$FFFE= | receive data register | transmit data register |
+| =$FFFF= | status register       | n/a                    |
+
+Input is not buffered - as soon as a character is typed it is written into the Receive Data Register, and if the machine doesn't read it before the next character is typed then data will be lost.  The Status Register is non-zero if there is a pending character to read, and in this case the machine's interrupt state will also be asserted.  The IRQ handler can read the Status Register to determine whether the interrupt came from input data - though this is currently the only implemented interrupt source.
+
+* Exceptions
+
+When an exception is raised - such as misaligned address or invalid instruction - the register state is printed for reference, along with a callstack, and the full memory state is dumped to a file called "core".
+
+The callstack generation requires some assumptions to be made about the code's use of the stack, as the debugging information does not contain this information.  It is assumed that if a function uses the stack then:
++ its first instruction will be =addi sp, sp, -n= for some even number n
++ it will save =ra= to the stack at the location now pointed at by =sp=
++ it will not further modify =sp= until the epilogue
+The only exceptions are functions that do not themselves use the stack.  These must be leaf functions, as any function that calls other functions must save =ra= first, presumably to the stack.  So for such leaf functions, the stack is assumed to be in the state left by the parent function.
+
+The callstack entries are listed in the order in which they would have occurred (with the exception address being at the end of the list) and each address is printed along with its position relative to the nearest global label backwards from the address.
+
+Of course, the trace file (if any) can show more accurately exactly which calls were made - the callstack is mostly useful for quick reference.
+
+* Instruction Fetch Simulation
+
+Currently the instruction fetch is not properly simulated, as it is not currently part of the microcode - so the instruction fetch happens somewhat magically between cycles, when a new instruction is due to begin.  When the exact mechanism is more determined, this will be simulated in the simulator.
+
+* Future features
+
+I want to include a hardware timer simulation, to allow more accurate simulation of certain types of code running on the device.
+
+Output is currently sent immediately, so there is no "transmit interrupt" - this is not realistic.  But slowing down output would make the simulation effectively a lot slower in some cases, so I'm not changing this yet.
+
+When the dust settles a bit I'd like to rework the I/O simulation (and timer) to be more like a 65C51 and 65C22, to simulate properly how this CPU could interface with them, and to make code written for the simulator also work on real hardware.
+
+I'm also tempted to add a debugging mode that supports breakpoints and single-stepping, though it's tricky to do this alongside the I/O support using the same keyboard.

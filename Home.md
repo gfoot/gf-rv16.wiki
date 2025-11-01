@@ -6,7 +6,13 @@ High level specifications:
 * 8-bit memory interface, with 64K address space
 * 16-bit instruction encoding based on RV32I
 
-More detailed documentation will be linked further down but we will start with an overview of the project goals and current status
+More detailed documentation can be found further down this page.
+
+# Web-based Simulator
+
+You can try out the Simulator in your web browser: https://gfoot.github.io/gf-rv16/
+
+The interface there allows you to edit some sample code, assemble it, and run it in the simulator with a visualisation of the register and memory states.  It supports breakpoints, single-stepping by instruction or by CPU cycle, and has speed controls so you can run it quickly to check results, or slowly to better see what it is doing.
 
 # Goals
 
@@ -35,7 +41,7 @@ More details at [Status](Status)
   * [Instruction Encoding](Instruction-Encoding)
 * Tools
   * [Assembler](Tools-‐-Assembler)
-  * [Simulator](Tools-‐-Simulator) - TODO
+  * [Simulator](Tools-‐-Simulator)
   * Analysis - TODO
 * Software
   * [Operating System](Documentation-‐-OS)
